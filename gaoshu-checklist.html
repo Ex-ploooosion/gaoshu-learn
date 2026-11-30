@@ -1,0 +1,1283 @@
+<title>高数上期末清单</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  /* 设计：数学试卷的冷灰绿纸面 + 朱砂印章；清单按考频分四档，勾选即进度 */
+  :root {
+    --bg: #edf1f0;
+    --bg-soft: #f5f8f7;
+    --surface: #ffffff;
+    --ink: #1c272a;
+    --muted: #5d6c6f;
+    --faint: #8b999b;
+    --line: #dde4e3;
+    --line-strong: #c8d2d1;
+    --accent: #17666e;
+    --accent-ink: #ffffff;
+    --accent-soft: #dcebed;
+    --t1: #b23a2e;
+    --t2: #94651b;
+    --t3: #2e6a4e;
+    --t4: #5b6977;
+    --grid: rgba(23, 102, 110, 0.045);
+    --shadow: 0 1px 2px rgba(16, 32, 34, 0.04), 0 10px 28px rgba(16, 32, 34, 0.06);
+    --radius: 14px;
+    --font-body: "Noto Sans SC", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    --font-display: "Noto Serif SC", "Songti SC", "Noto Serif CJK SC", "SimSun", serif;
+    --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #101617;
+      --bg-soft: #161e1f;
+      --surface: #1a2324;
+      --ink: #e7edec;
+      --muted: #9fb0af;
+      --faint: #748685;
+      --line: #2a3637;
+      --line-strong: #3a4849;
+      --accent: #63b6b7;
+      --accent-ink: #0c1a1a;
+      --accent-soft: #1e3233;
+      --t1: #e0806f;
+      --t2: #d6a75d;
+      --t3: #82c39a;
+      --t4: #9aa9b6;
+      --grid: rgba(99, 182, 183, 0.05);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 30px rgba(0, 0, 0, 0.28);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #101617;
+    --bg-soft: #161e1f;
+    --surface: #1a2324;
+    --ink: #e7edec;
+    --muted: #9fb0af;
+    --faint: #748685;
+    --line: #2a3637;
+    --line-strong: #3a4849;
+    --accent: #63b6b7;
+    --accent-ink: #0c1a1a;
+    --accent-soft: #1e3233;
+    --t1: #e0806f;
+    --t2: #d6a75d;
+    --t3: #82c39a;
+    --t4: #9aa9b6;
+    --grid: rgba(99, 182, 183, 0.05);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 30px rgba(0, 0, 0, 0.28);
+    color-scheme: dark;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--bg);
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 28px 28px;
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    height: env(safe-area-inset-top, 0px);
+    z-index: 10;
+    background: var(--surface);
+  }
+  * { box-sizing: border-box; }
+  a { color: var(--accent); }
+  button { font-family: inherit; }
+
+  .topbar {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 20;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner {
+    max-width: 760px;
+    margin: 0 auto;
+    padding-block: 9px;
+    padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .topbar-title {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .topbar-count {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .topbar-track { height: 3px; background: var(--line); }
+  .topbar-fill { display: block; height: 100%; width: 0%; background: var(--accent); transition: width 0.3s ease; }
+
+  .page {
+    max-width: 760px;
+    margin: 0 auto;
+    padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
+    padding-bottom: 48px;
+  }
+
+  .hero { padding-top: 26px; }
+  .hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+  .hero-copy { min-width: 0; }
+  .eyebrow {
+    font-size: 11.5px;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(30px, 7.4vw, 42px);
+    line-height: 1.15;
+    letter-spacing: 0.01em;
+    margin: 8px 0 0;
+    text-wrap: balance;
+  }
+  .h1-accent { color: var(--accent); }
+  .seal {
+    flex: none;
+    width: 60px;
+    min-height: 60px;
+    margin-top: 32px;
+    border: 2px solid var(--t1);
+    border-radius: 6px;
+    color: var(--t1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 4px;
+    transform: rotate(-4deg);
+    font-family: var(--font-display);
+    line-height: 1;
+  }
+  .seal-num { font-family: var(--font-mono); font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .seal-label { font-size: 9px; letter-spacing: 0.22em; margin-top: 4px; margin-left: 0.22em; }
+  .sub {
+    margin: 14px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+    max-width: 44em;
+  }
+
+  .learn-banner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+    padding: 12px 15px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .learn-banner-text { flex: 1; min-width: 0; font-size: 12.5px; line-height: 1.55; }
+  .learn-banner-text strong {
+    display: block;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: 14.5px;
+    letter-spacing: 0.02em;
+  }
+  .learn-banner-arr { flex: none; font-size: 17px; }
+  .learn-banner:hover { background: var(--surface); }
+
+  .progress {
+    margin-top: 22px;
+    padding: 15px 18px 14px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .progress-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .progress-label { font-size: 11px; letter-spacing: 0.14em; color: var(--muted); }
+  .progress-count {
+    font-family: var(--font-mono);
+    font-size: 22px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+  .bar {
+    height: 7px;
+    margin: 10px 0 8px;
+    background: var(--accent-soft);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    display: block;
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    border-radius: inherit;
+    transition: width 0.3s ease;
+  }
+  .progress-foot {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 14px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .progress-pct { font-family: var(--font-mono); font-variant-numeric: tabular-nums; flex: none; }
+  .next-btn {
+    min-width: 0;
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    font-size: 12px;
+    color: var(--accent);
+    text-align: right;
+    cursor: pointer;
+  }
+  .next-btn:hover { text-decoration: underline; text-underline-offset: 2px; }
+  .next-btn:disabled { color: var(--faint); cursor: default; text-decoration: none; }
+
+  .courses {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 15px;
+  }
+  .courses-label { font-size: 11px; letter-spacing: 0.12em; color: var(--faint); margin-right: 2px; }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    background: var(--bg-soft);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--ink);
+    font-size: 12.5px;
+    text-decoration: none;
+  }
+  .chip::after { content: "↗"; font-size: 10.5px; color: var(--faint); }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 12px;
+    margin: 26px 0 2px;
+  }
+  .seg {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    background: var(--bg-soft);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+  }
+  .seg-btn {
+    border: 0;
+    background: none;
+    border-radius: 999px;
+    padding: 6px 13px;
+    font-size: 12.5px;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .seg-btn[aria-pressed="true"] {
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  }
+  .reset {
+    margin-left: auto;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    background: none;
+    padding: 6px 2px;
+    font-size: 12.5px;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .reset:hover { color: var(--ink); border-bottom-color: var(--line-strong); }
+  .reset.is-armed { color: var(--t1); border-bottom-color: var(--t1); }
+
+  .finish {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 16px;
+    padding: 13px 15px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+  }
+  .finish-mark {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 14px;
+  }
+  .finish strong { font-size: 14px; }
+  .finish p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+
+  .tier { margin-top: 24px; }
+  .tier-head {
+    display: grid;
+    grid-template-columns: 12px minmax(0, 1fr) auto 14px;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 13px 0 14px;
+    border: 0;
+    border-top: 1px solid var(--line-strong);
+    background: none;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .tier-swatch {
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    background: var(--tc);
+    transform: rotate(45deg);
+  }
+  .tier-text { min-width: 0; }
+  .tier-line { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; }
+  .tier-name { font-family: var(--font-display); font-size: 18px; font-weight: 700; letter-spacing: 0.01em; }
+  .tier-stars { font-size: 10.5px; letter-spacing: 2px; color: var(--tc); }
+  .tier-sub { display: block; margin-top: 1px; font-size: 12px; color: var(--muted); }
+  .tier-count {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--faint);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .tier.is-complete .tier-count { color: var(--t3); }
+  .chev {
+    width: 7px;
+    height: 7px;
+    margin-left: 1px;
+    border-right: 1.5px solid var(--muted);
+    border-bottom: 1.5px solid var(--muted);
+    transform: rotate(45deg);
+    transition: transform 0.18s ease;
+  }
+  .tier-head[aria-expanded="false"] .chev { transform: rotate(-45deg); }
+  .tier-items { border-top: 1px solid var(--line); }
+
+  .item {
+    position: relative;
+    padding: 14px 0 15px;
+    border-bottom: 1px solid var(--line);
+  }
+  .item:last-child { border-bottom: 0; }
+  .cb {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+  }
+  .item-head {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    padding-left: 32px;
+    cursor: pointer;
+  }
+  .box {
+    position: absolute;
+    left: 0;
+    top: 1px;
+    width: 20px;
+    height: 20px;
+    background: var(--surface);
+    border: 1.5px solid var(--line-strong);
+    border-radius: 5px;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .box::after {
+    content: "";
+    position: absolute;
+    left: 6px;
+    top: 2px;
+    width: 5px;
+    height: 9px;
+    border-right: 2px solid var(--accent-ink);
+    border-bottom: 2px solid var(--accent-ink);
+    transform: rotate(45deg) scale(0);
+    transform-origin: center;
+    transition: transform 0.15s ease;
+  }
+  .cb:checked ~ .item-row .box { background: var(--accent); border-color: var(--accent); }
+  .cb:checked ~ .item-row .box::after { transform: rotate(45deg) scale(1); }
+  .cb:focus-visible ~ .item-row .box { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .num {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--faint);
+    font-variant-numeric: tabular-nums;
+  }
+  .cb:checked ~ .item-row .num { color: var(--accent); }
+  .title { flex: 1 1 auto; min-width: 0; font-size: 15.5px; font-weight: 700; line-height: 1.45; }
+  .cb:checked ~ .item-row .title { color: var(--muted); }
+  .tag {
+    flex: none;
+    font-size: 10.5px;
+    color: var(--muted);
+    background: var(--bg-soft);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 1px 5px;
+    white-space: nowrap;
+  }
+  .desc {
+    margin: 5px 0 0;
+    padding-left: 32px;
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+  .cb:checked ~ .item-row .desc { color: var(--faint); }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px 14px;
+    margin-top: 7px;
+    padding-left: 32px;
+  }
+  .vlink {
+    font-size: 12px;
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px dashed var(--accent-soft);
+    padding: 1px 0;
+  }
+  .vlink:hover { border-bottom-style: solid; }
+  .vlink.novideo { color: var(--faint); border-bottom: 0; }
+
+  .howto { margin-top: 34px; padding-top: 18px; border-top: 1px solid var(--line-strong); }
+  .howto h2 { margin: 0 0 9px; font-family: var(--font-display); font-size: 17px; font-weight: 700; }
+  .howto ol { margin: 0; padding-left: 1.25em; display: grid; gap: 3px; font-size: 13px; line-height: 1.75; color: var(--muted); }
+
+  .foot { margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 11.5px; line-height: 1.7; color: var(--faint); }
+  .foot p { margin: 0 0 6px; }
+  .foot a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
+  .foot a:hover { color: var(--accent); }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .seg-btn:focus-visible, .reset:focus-visible, .tier-head:focus-visible, .next-btn:focus-visible, .chip:focus-visible, .vlink:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <span class="topbar-title">高数上期末清单</span>
+    <span class="topbar-count" id="topCount">0/28</span>
+  </div>
+  <div class="topbar-track" aria-hidden="true"><span class="topbar-fill" id="topBar"></span></div>
+</header>
+
+<div class="page">
+  <header class="hero">
+    <div class="hero-top">
+      <div class="hero-copy">
+        <div class="eyebrow">2026 秋 · 大一上 · 期末复习</div>
+        <h1>高等数学（上）<br><span class="h1-accent">期末清单</span></h1>
+      </div>
+      <div class="seal" aria-hidden="true">
+        <span class="seal-num">28</span>
+        <span class="seal-label">考点</span>
+      </div>
+    </div>
+    <p class="sub">人民邮电出版社《高等数学（上册）（慕课版 第2版）》，按期末考频从高到低排。勾掉一个，进度就往前一格。</p>
+
+    <a class="learn-banner" href="gaoshu-learn.html">
+      <span class="learn-banner-text"><strong>图文课 · 即开即学</strong>28 节配图讲解，公式、例题和自测，手机打开就能看</span>
+      <span class="learn-banner-arr" aria-hidden="true">→</span>
+    </a>
+
+    <div class="progress">
+      <div class="progress-top">
+        <span class="progress-label">已掌握</span>
+        <strong class="progress-count" id="progressCount">0 / 28</strong>
+      </div>
+      <div class="bar" id="progressBarTrack" role="progressbar" aria-valuemin="0" aria-valuemax="28" aria-valuenow="0" aria-valuetext="已掌握 0 / 28">
+        <span class="bar-fill" id="progressBar"></span>
+      </div>
+      <div class="progress-foot">
+        <span class="progress-pct" id="progressPct">0%</span>
+        <button class="next-btn" id="nextBtn" type="button">下一项 · 极限的计算</button>
+      </div>
+    </div>
+
+    <div class="courses">
+      <span class="courses-label">视频课</span>
+      <a class="chip" href="https://www.bilibili.com/video/BV1Eb411u7Fw" target="_blank" rel="noopener">宋浩 195P</a>
+      <a class="chip" href="https://www.bilibili.com/video/BV11XhF6REBv" target="_blank" rel="noopener">框框老师 49P</a>
+      <a class="chip" href="https://www.bilibili.com/video/BV1SSvHBwEjP" target="_blank" rel="noopener">期末速成 7.7h</a>
+      <a class="chip" href="https://www.bilibili.com/video/BV1JK4y1e7Ue" target="_blank" rel="noopener">猴博士 3h</a>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="seg" role="group" aria-label="筛选考点">
+      <button class="seg-btn" type="button" data-filter="all" aria-pressed="true">全部 28</button>
+      <button class="seg-btn" type="button" data-filter="todo" aria-pressed="false">未掌握</button>
+    </div>
+    <button class="reset" id="resetBtn" type="button">清空勾选</button>
+  </div>
+
+  <div class="finish" id="finish" hidden>
+    <span class="finish-mark" aria-hidden="true">✓</span>
+    <div>
+      <strong>28 个考点全部勾完</strong>
+      <p>去刷一套真题，把错题按清单编号标出来。</p>
+    </div>
+  </div>
+
+  <main>
+    <section class="tier tier-1" style="--tc: var(--t1)">
+      <button class="tier-head" type="button" aria-expanded="true">
+        <span class="tier-swatch" aria-hidden="true"></span>
+        <span class="tier-text">
+          <span class="tier-line">
+            <span class="tier-name">第一梯队</span>
+            <span class="tier-stars" role="img" aria-label="重要度 5 星">★★★★★</span>
+          </span>
+          <span class="tier-sub">必考核心 · 先把这 8 块拿下</span>
+        </span>
+        <span class="tier-count">0/8</span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+      <div class="tier-items">
+        <article class="item" id="item-1" data-id="1">
+          <input class="cb" type="checkbox" id="cb-1">
+          <div class="item-row">
+            <label class="item-head" for="cb-1">
+              <span class="box" aria-hidden="true"></span>
+              <span class="num">01</span>
+              <span class="title">极限的计算</span>
+              <span class="tag">第1章</span>
+            </label>
+            <p class="desc">等价无穷小、两个重要极限、洛必达、幂指型、夹逼</p>
+            <div class="links">
+              <a class="vlink" href="https://www.bilibili.com/video/BV1Eb411u7Fw?p=10" target="_blank" rel="noopener">▸ 宋浩 p10</a>
+              <a class="vlink" href="https://www.bilibili.com/video/BV1Eb411u7Fw?p=39" target="_blank" rel="noopener">▸ 洛必达 p39</a>
+            </div>
+          </div>
+        </article>
+        <article class="item" id="item-2" data-id="2">
+          <input class="cb" type="checkbox" id="cb-2">
+          <div class="item-row">
+            <label class="item-head" for="cb-2">
+              <span class="box" aria-hidden="true"></span>
+              <span class="num">02</span>
+              <span class="title">导数与微分的计算</span>
+              <span class="tag">第2章</span>
+            </label>
+            <p class="desc">复合函数、隐函数、参数方程、高阶导数、微分</p>
+            <div class="links">
+              <a class="vlink" href="https://www.bilibili.com/video/BV1Eb411u7Fw?p=26" target="_blank" rel="noopener">▸ 宋浩 p26</a>
+              <a class="vlink" href="https://www.bilibili.com/video/BV1Eb411u7Fw?p=30" target="_blank" rel="noopener">▸ 隐函数 p30</a>
+            </div>
+          </div>
+        </article>
+        <article class="item" id="item-3" data-id="3">
+          <input class="cb" type="checkbox" id="cb-3">
+          <div class="item-row">
+            <label class="item-head" for="cb-3">
+              <span class="box" aria-hidden="true"></span>
+              <span class="num">03</span>
+              <span class="title">不定积分</span>
+              <span class="tag">第4章</span>
+            </label>
+            <p class="desc">凑微分、三角/根式换元、分部积分</p>
+            <div class="links">
+              <a class="vlink" href="https://www.bilibili.com/video/BV1Eb411u7Fw?p=50" target="_blank" rel="noopener">▸ 宋浩 p50</a>
+              <a class="vlink" href="https://www.bilibili.com/video/BV1Eb411u7Fw?p=52" target="_blank" rel="noopener">▸ 分部 p52</a>
+            </div>
+          </div>
+        </article>
+        <article class="item" id="item-4" data-id="4">
+          <input class="cb" type="checkbox" id="cb-4">
+          <div class="item-row">
+            <label class="item-head" for="cb-4">
+              <span class="box" aria-hidden="true"></span>
+              <span class="num">04</span>
+              <span class="title">定积分的计算</span>
+              <span class="tag">第5章</span>
+            </label>
+            <p class="desc">牛顿-莱布尼茨公式、换元换限、分部、变上限积分求导</p>
+            <div class="links">
+              <a class="vlink" href="https://www.bilibili.com/video/BV1Eb411u7Fw?p=55" target="_blank" rel="noopener">▸ 宋浩 p55</a>
+              <a class="vlink" href="https://www.bilibili.com/video/BV1Eb411u7Fw?p=56" target="_blank" rel="noopener">▸ 换元 p56</a>
+            </div>
+          </div>
+        </article>
+        <article class="item" id="item-5" data-id="5">
+          <input class="cb" type="checkbox" id="cb-5">
+          <div class="item-row">
+            <label class="item-head" for="cb-5">
+              <span class="box" aria-hidden="true"></span>
+              <span class="num">05</span>
+              <span class="title">定积分的几何应用</span>
+              <span class="tag">第5章</span>
+            </label>
+            <p class="desc">平面面积、旋转体体积、弧长</p>
+            <div class="links">
+              <a class="vlink" href="https://www.bilibili.com/video/BV1Eb411u7Fw?p=62" target="_blank" rel="noopener">▸ 面积 p62</a>
+              <a class="vlink" href="https://www.bilibili.com/video/BV1Eb411u7Fw?p=66" target="_blank" rel="noopener">▸ 旋转体 p66</a>
+            </div>
+          </div>
+        </article>
+        <article class="item" id="item-6" data-id="6">
+          <input class="cb" type="checkbox" id="cb-6">
+          <div class="item-row">
+            <label class="item-head" for="cb-6">
+              <span class="box" aria-hidden="true"></span>
+              <span class="num">06</span>
+              <span class="title">导数的应用</span>
+              <span class="tag">第3章</span>
+            </label>
+            <p class="desc">单调性、极值最值、凹凸拐点、渐近线</p>
+            <div class="links">
+              <a class="vlink" href="https://www.bilibili.com/video/BV1Eb411u7Fw?p=41" target="_blank" rel="noopener">▸ 宋浩 p41</a>
+              <a class="vlink" href="https://www.bilibili.com/video/BV1Eb411u7Fw?p=44" target="_blank" rel="noopener">▸ 渐近线 p44</a>
+            </div>
+          </div>
+        </article>
+        <article class="item" id="item-7" data-id="7">
+          <input class="cb" type="checkbox" id="cb-7">
+          <div class="item-row">
+            <label class="item-head" for="cb-7">
+              <span class="box" aria-hidden="true"></span>
+              <span class="num">07</span>
+              <span class="title">一阶微分方程</span>
+              <span class="tag">第6章</span>
+            </label>
+            <p class="desc">可分离变量、齐次、一阶线性</p>
+            <div class="links">
+              <a class="vlink" href="https://www.bilibili.com/video/BV1Eb411u7Fw?p=70" target="_blank" rel="noopener">▸ 宋浩 p70</a>
+              <a class="vlink" href="https://www.bilibili.com/video/BV1Eb411u7Fw?p=72" target="_blank" rel="noopener">▸ 一阶线性 p72</a>
+            </div>
+          </div>
+        </article>
+        <article class="item" id="item-8" data-id="8">
+          <input class="cb" type="checkbox" id="cb-8">
+          <div class="item-row">
+            <label class="item-head" for="cb-8">
+              <span class="box" aria-hidden="true"></span>
+              <span class="num">08</span>
+              <span class="title">二阶常系数线性微分方程</span>
+              <span class="tag">第6章</span>
+            </label>
+            <p class="desc">特征方程三种情况、非齐次特解设法</p>
+            <div class="links">
+              <a class="vlink" href="https://www.bilibili.com/video/BV1Eb411u7Fw?p=75" target="_blank" rel="noopener">▸ 齐次 p75</a>
+              <a class="vlink" href="https://www.bilibili.com/video/BV1Eb411u7Fw?p=76" target="_blank" rel="noopener">▸ 非齐次 p76</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="tier tier-2" style="--tc: var(--t2)">
+      <button class="tier-head" type="button" aria-expanded="true">
+        <span class="tier-swatch" aria-hidden="true"></span>
+        <span class="tier-text">
+          <span class="tier-line">
+            <span class="tier-name">第二梯队</span>
+            <span class="tier-stars" role="img" aria-label="重要度 4 星">★★★★</span>
+          </span>
+          <span class="tier-sub">高频重点 · 通常 1 道大题或 2-3 道小题</span>
+        </span>
+        <span class="tier-count">0/5</span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+      <div class="tier-items">
+        <article class="item" id="item-9" data-id="9">
+          <input class="cb" type="checkbox" id="cb-9">
+          <div class="item-row">
+            <label class="item-head" for="cb-9">
+              <span class="box" aria-hidden="true"></span>
+              <span class="num">09</span>
+              <span class="title">微分中值定理与证明题</span>
+              <span class="tag">第3章</span>
+            </label>
+            <p class="desc">罗尔/拉格朗日/柯西、辅助函数构造</p>
+            <div class="links">
+              <a class="vlink" href="https://www.bilibili.com/video/BV1Eb411u7Fw?p=37" target="_blank" rel="noopener">▸ 宋浩 p37</a>
+              <a class="vlink" href="https://www.bilibili.com/video/BV1Eb411u7Fw?p=38" target="_blank" rel="noopener">▸ 柯西 p38</a>
+            </div>
+          </div>
+        </article>
+        <article class="item" id="item-10" data-id="10">
+          <input class="cb" type="checkbox" id="cb-10">
+          <div class="item-row">
+            <label class="item-head" for="cb-10">
+              <span class="box" aria-hidden="true"></span>
+              <span class="num">10</span>
+              <span class="title">连续性与间断点分类</span>
+              <span class="tag">第1章</span>
+            </label>
+            <p class="desc">可去、跳跃、无穷、振荡</p>
+            <div class="links">
+              <a class="vlink" href="https://www.bilibili.com/video/BV1Eb411u7Fw?p=15" target="_blank" rel="noopener">▸ 宋浩 p15</a>
+            </div>
+          </div>
+        </article>
+        <article class="item" id="item-11" data-id="11">
+          <input class="cb" type="checkbox" id="cb-11">
+          <div class="item-row">
+            <label class="item-head" for="cb-11">
+              <span class="box" aria-hidden="true"></span>
+              <span class="num">11</span>
+              <span class="title">无穷小的比较</span>
+              <span class="tag">第1章</span>
+            </label>
+            <p class="desc">等价无穷小表、k 阶无穷小</p>
+            <div class="links">
+              <a class="vlink" href="https://www.bilibili.com/video/BV1Eb411u7Fw?p=14" target="_blank" rel="noopener">▸ 宋浩 p14</a>
+            </div>
+          </div>
+        </article>
+        <article class="item" id="item-12" data-id="12">
+          <input class="cb" type="checkbox" id="cb-12">
+          <div class="item-row">
+            <label class="item-head" for="cb-12">
+              <span class="box" aria-hidden="true"></span>
+              <span class="num">12</span>
+              <span class="title">泰勒公式</span>
+              <span class="tag">第3章</span>
+            </label>
+            <p class="desc">五个常用麦克劳林展开、用泰勒求极限</p>
+            <div class="links">
+              <a class="vlink" href="https://www.bilibili.com/video/BV1Eb411u7Fw?p=40" target="_blank" rel="noopener">▸ 宋浩 p40</a>
+            </div>
+          </div>
+        </article>
+        <article class="item" id="item-13" data-id="13">
+          <input class="cb" type="checkbox" id="cb-13">
+          <div class="item-row">
+            <label class="item-head" for="cb-13">
+              <span class="box" aria-hidden="true"></span>
+              <span class="num">13</span>
+              <span class="title">反常积分</span>
+              <span class="tag">第5章</span>
+            </label>
+            <p class="desc">无穷限、瑕积分、Γ 函数</p>
+            <div class="links">
+              <a class="vlink" href="https://www.bilibili.com/video/BV1Eb411u7Fw?p=58" target="_blank" rel="noopener">▸ 宋浩 p58</a>
+              <a class="vlink" href="https://www.bilibili.com/video/BV1Eb411u7Fw?p=59" target="_blank" rel="noopener">▸ 瑕积分 p59</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="tier tier-3" style="--tc: var(--t3)">
+      <button class="tier-head" type="button" aria-expanded="true">
+        <span class="tier-swatch" aria-hidden="true"></span>
+        <span class="tier-text">
+          <span class="tier-line">
+            <span class="tier-name">第三梯队</span>
+            <span class="tier-stars" role="img" aria-label="重要度 3 星">★★★</span>
+          </span>
+          <span class="tier-sub">常考基础 · 选择/填空为主，别丢分</span>
+        </span>
+        <span class="tier-count">0/8</span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+      <div class="tier-items">
+        <article class="item" id="item-14" data-id="14">
+          <input class="cb" type="checkbox" id="cb-14">
+          <div class="item-row">
+            <label class="item-head" for="cb-14">
+              <span class="box" aria-hidden="true"></span>
+              <span class="num">14</span>
+              <span class="title">导数定义与几何意义</span>
+              <span class="tag">第2章</span>
+            </label>
+            <p class="desc">切线/法线、可导与连续</p>
+            <div class="links">
+              <a class="vlink" href="https://www.bilibili.com/video/BV1Eb411u7Fw?p=18" target="_blank" rel="noopener">▸ 定义 p18</a>
+              <a class="vlink" href="https://www.bilibili.com/video/BV1Eb411u7Fw?p=21" target="_blank" rel="noopener">▸ 几何意义 p21</a>
+            </div>
+          </div>
+        </article>
+        <article class="item" id="item-15" data-id="15">
+          <input class="cb" type="checkbox" id="cb-15">
+          <div class="item-row">
+            <label class="item-head" for="cb-15">
+              <span class="box" aria-hidden="true"></span>
+              <span class="num">15</span>
+              <span class="title">数列极限与极限存在准则</span>
+              <span class="tag">第1章</span>
+            </label>
+            <p class="desc">单调有界、夹逼、递推数列</p>
+            <div class="links">
+              <a class="vlink" href="https://www.bilibili.com/video/BV1Eb411u7Fw?p=7" target="_blank" rel="noopener">▸ 宋浩 p7</a>
+              <a class="vlink" href="https://www.bilibili.com/video/BV1Eb411u7Fw?p=8" target="_blank" rel="noopener">▸ 性质 p8</a>
+            </div>
+          </div>
+        </article>
+        <article class="item" id="item-16" data-id="16">
+          <input class="cb" type="checkbox" id="cb-16">
+          <div class="item-row">
+            <label class="item-head" for="cb-16">
+              <span class="box" aria-hidden="true"></span>
+              <span class="num">16</span>
+              <span class="title">闭区间上连续函数的性质</span>
+              <span class="tag">第1章</span>
+            </label>
+            <p class="desc">零点定理、介值定理</p>
+            <div class="links">
+              <a class="vlink" href="https://www.bilibili.com/video/BV1Eb411u7Fw?p=17" target="_blank" rel="noopener">▸ 宋浩 p17</a>
+            </div>
+          </div>
+        </article>
+        <article class="item" id="item-17" data-id="17">
+          <input class="cb" type="checkbox" id="cb-17">
+          <div class="item-row">
+            <label class="item-head" for="cb-17">
+              <span class="box" aria-hidden="true"></span>
+              <span class="num">17</span>
+              <span class="title">函数图形描绘</span>
+              <span class="tag">第3章</span>
+            </label>
+            <p class="desc">单调表 + 凹凸表作图</p>
+            <div class="links">
+              <a class="vlink" href="https://www.bilibili.com/video/BV1Eb411u7Fw?p=44" target="_blank" rel="noopener">▸ 宋浩 p44</a>
+            </div>
+          </div>
+        </article>
+        <article class="item" id="item-18" data-id="18">
+          <input class="cb" type="checkbox" id="cb-18">
+          <div class="item-row">
+            <label class="item-head" for="cb-18">
+              <span class="box" aria-hidden="true"></span>
+              <span class="num">18</span>
+              <span class="title">定积分的性质</span>
+              <span class="tag">第5章</span>
+            </label>
+            <p class="desc">比较、估值、积分中值、奇偶性</p>
+            <div class="links">
+              <a class="vlink" href="https://www.bilibili.com/video/BV1Eb411u7Fw?p=54" target="_blank" rel="noopener">▸ 宋浩 p54</a>
+            </div>
+          </div>
+        </article>
+        <article class="item" id="item-19" data-id="19">
+          <input class="cb" type="checkbox" id="cb-19">
+          <div class="item-row">
+            <label class="item-head" for="cb-19">
+              <span class="box" aria-hidden="true"></span>
+              <span class="num">19</span>
+              <span class="title">可降阶的高阶微分方程</span>
+              <span class="tag">第6章</span>
+            </label>
+            <p class="desc">三种类型：y″=f(x)、缺 y、缺 x</p>
+            <div class="links">
+              <a class="vlink" href="https://www.bilibili.com/video/BV1Eb411u7Fw?p=73" target="_blank" rel="noopener">▸ 宋浩 p73</a>
+            </div>
+          </div>
+        </article>
+        <article class="item" id="item-20" data-id="20">
+          <input class="cb" type="checkbox" id="cb-20">
+          <div class="item-row">
+            <label class="item-head" for="cb-20">
+              <span class="box" aria-hidden="true"></span>
+              <span class="num">20</span>
+              <span class="title">高阶线性方程解的结构</span>
+              <span class="tag">第6章</span>
+            </label>
+            <p class="desc">齐次通解结构、非齐次特解叠加</p>
+            <div class="links">
+              <a class="vlink" href="https://www.bilibili.com/video/BV1Eb411u7Fw?p=74" target="_blank" rel="noopener">▸ 宋浩 p74</a>
+            </div>
+          </div>
+        </article>
+        <article class="item" id="item-21" data-id="21">
+          <input class="cb" type="checkbox" id="cb-21">
+          <div class="item-row">
+            <label class="item-head" for="cb-21">
+              <span class="box" aria-hidden="true"></span>
+              <span class="num">21</span>
+              <span class="title">微分在近似计算中的应用</span>
+              <span class="tag">第2章</span>
+            </label>
+            <p class="desc">线性近似、误差估计</p>
+            <div class="links">
+              <a class="vlink" href="https://www.bilibili.com/video/BV1Eb411u7Fw?p=36" target="_blank" rel="noopener">▸ 宋浩 p36</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="tier tier-4" style="--tc: var(--t4)">
+      <button class="tier-head" type="button" aria-expanded="true">
+        <span class="tier-swatch" aria-hidden="true"></span>
+        <span class="tier-text">
+          <span class="tier-line">
+            <span class="tier-name">第四梯队</span>
+            <span class="tier-stars" role="img" aria-label="重要度 2 星">★★</span>
+          </span>
+          <span class="tier-sub">低频/选学 · 时间不够最后看</span>
+        </span>
+        <span class="tier-count">0/7</span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+      <div class="tier-items">
+        <article class="item" id="item-22" data-id="22">
+          <input class="cb" type="checkbox" id="cb-22">
+          <div class="item-row">
+            <label class="item-head" for="cb-22">
+              <span class="box" aria-hidden="true"></span>
+              <span class="num">22</span>
+              <span class="title">定积分的物理应用</span>
+              <span class="tag">第5章</span>
+            </label>
+            <p class="desc">变力做功、水压力、引力</p>
+            <div class="links">
+              <a class="vlink" href="https://www.bilibili.com/video/BV1Eb411u7Fw?p=68" target="_blank" rel="noopener">▸ 宋浩 p68</a>
+            </div>
+          </div>
+        </article>
+        <article class="item" id="item-23" data-id="23">
+          <input class="cb" type="checkbox" id="cb-23">
+          <div class="item-row">
+            <label class="item-head" for="cb-23">
+              <span class="box" aria-hidden="true"></span>
+              <span class="num">23</span>
+              <span class="title">有理函数积分</span>
+              <span class="tag">第4章</span>
+            </label>
+            <p class="desc">部分分式分解</p>
+            <div class="links">
+              <a class="vlink" href="https://www.bilibili.com/video/BV1Eb411u7Fw?p=53" target="_blank" rel="noopener">▸ 宋浩 p53</a>
+            </div>
+          </div>
+        </article>
+        <article class="item" id="item-24" data-id="24">
+          <input class="cb" type="checkbox" id="cb-24">
+          <div class="item-row">
+            <label class="item-head" for="cb-24">
+              <span class="box" aria-hidden="true"></span>
+              <span class="num">24</span>
+              <span class="title">曲率与弧微分</span>
+              <span class="tag">第3章 *</span>
+            </label>
+            <p class="desc">曲率公式、曲率半径</p>
+            <div class="links">
+              <a class="vlink" href="https://www.bilibili.com/video/BV1Eb411u7Fw?p=45" target="_blank" rel="noopener">▸ 宋浩 p45</a>
+            </div>
+          </div>
+        </article>
+        <article class="item" id="item-25" data-id="25">
+          <input class="cb" type="checkbox" id="cb-25">
+          <div class="item-row">
+            <label class="item-head" for="cb-25">
+              <span class="box" aria-hidden="true"></span>
+              <span class="num">25</span>
+              <span class="title">伯努利方程、欧拉方程</span>
+              <span class="tag">第6章 *</span>
+            </label>
+            <p class="desc">伯努利、欧拉方程的解法</p>
+            <div class="links">
+              <a class="vlink" href="https://search.bilibili.com/all?keyword=%E4%BC%AF%E5%8A%AA%E5%88%A9%E6%96%B9%E7%A8%8B%20%E9%AB%98%E7%AD%89%E6%95%B0%E5%AD%A6" target="_blank" rel="noopener">▸ B站搜伯努利</a>
+              <a class="vlink" href="https://search.bilibili.com/all?keyword=%E6%AC%A7%E6%8B%89%E6%96%B9%E7%A8%8B%20%E9%AB%98%E7%AD%89%E6%95%B0%E5%AD%A6" target="_blank" rel="noopener">▸ 欧拉方程</a>
+            </div>
+          </div>
+        </article>
+        <article class="item" id="item-26" data-id="26">
+          <input class="cb" type="checkbox" id="cb-26">
+          <div class="item-row">
+            <label class="item-head" for="cb-26">
+              <span class="box" aria-hidden="true"></span>
+              <span class="num">26</span>
+              <span class="title">极限的 ε-N / ε-δ 定义</span>
+              <span class="tag">第1章</span>
+            </label>
+            <p class="desc">定义证明，少数学校考</p>
+            <div class="links">
+              <a class="vlink" href="https://www.bilibili.com/video/BV1Eb411u7Fw?p=7" target="_blank" rel="noopener">▸ 宋浩 p7</a>
+            </div>
+          </div>
+        </article>
+        <article class="item" id="item-27" data-id="27">
+          <input class="cb" type="checkbox" id="cb-27">
+          <div class="item-row">
+            <label class="item-head" for="cb-27">
+              <span class="box" aria-hidden="true"></span>
+              <span class="num">27</span>
+              <span class="title">函数的基础概念</span>
+              <span class="tag">第1章</span>
+            </label>
+            <p class="desc">定义域、反函数、复合函数</p>
+            <div class="links">
+              <a class="vlink" href="https://www.bilibili.com/video/BV1Eb411u7Fw?p=4" target="_blank" rel="noopener">▸ 宋浩 p4</a>
+            </div>
+          </div>
+        </article>
+        <article class="item" id="item-28" data-id="28">
+          <input class="cb" type="checkbox" id="cb-28">
+          <div class="item-row">
+            <label class="item-head" for="cb-28">
+              <span class="box" aria-hidden="true"></span>
+              <span class="num">28</span>
+              <span class="title">MATLAB 与建模应用</span>
+              <span class="tag">各章</span>
+            </label>
+            <p class="desc">一般只考概念，不考编程</p>
+            <div class="links">
+              <span class="vlink novideo">不用看视频，知道概念即可</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <section class="howto">
+    <h2>怎么用</h2>
+    <ol>
+      <li>先按第一梯队 1→8 看视频，每个专题做教材“总复习题（基础篇）”5–10 题。</li>
+      <li>错题回到对应编号，再补第二梯队；中值定理证明单独练 10 道。</li>
+      <li>考前 3–5 天用速成课过一遍框架，背公式表。</li>
+    </ol>
+  </section>
+
+  <footer class="foot">
+    <p>教材：人民邮电出版社《高等数学（上册）（慕课版 第2版）》，张天德、王鹏辉、王玮编，2024。若用微课版（4 章版），知识点相同。</p>
+    <p>视频按宋浩《高等数学》同济版 2024 的分 P 标注，以任课老师划的重点为准。勾选记录只保存在当前浏览器。</p>
+    <p><a href="https://www.ryjiaoyu.com/book/details/49206" target="_blank" rel="noopener">人邮·下册书目页</a> · <a href="https://baike.baidu.com/item/%E9%AB%98%E7%AD%89%E6%95%B0%E5%AD%A6%EF%BC%88%E4%B8%8A%E5%86%8C%EF%BC%89%EF%BC%88%E6%85%95%E8%AF%BE%E7%89%88%E7%AC%AC2%E7%89%88%EF%BC%89/64629553" target="_blank" rel="noopener">上册书目信息</a></p>
+  </footer>
+</div>
+
+<p class="sr-only" id="live" aria-live="polite"></p>
+
+<script>
+(function () {
+  var KEY = 'gaoshu-up-checklist-v1';
+  var items = Array.prototype.slice.call(document.querySelectorAll('.item'));
+  var total = items.length;
+  var tiers = Array.prototype.slice.call(document.querySelectorAll('.tier'));
+  var topCount = document.getElementById('topCount');
+  var topBar = document.getElementById('topBar');
+  var progressCount = document.getElementById('progressCount');
+  var progressPct = document.getElementById('progressPct');
+  var progressBar = document.getElementById('progressBar');
+  var progressTrack = document.getElementById('progressBarTrack');
+  var nextBtn = document.getElementById('nextBtn');
+  var finish = document.getElementById('finish');
+  var live = document.getElementById('live');
+  var resetBtn = document.getElementById('resetBtn');
+  var segBtns = Array.prototype.slice.call(document.querySelectorAll('.seg-btn'));
+  var filter = 'all';
+
+  function readState() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return {};
+      var parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function writeState() {
+    try {
+      var out = {};
+      items.forEach(function (it) {
+        if (it.querySelector('.cb').checked) out[it.dataset.id] = 1;
+      });
+      localStorage.setItem(KEY, JSON.stringify(out));
+    } catch (e) {}
+  }
+
+  var saved = readState();
+  items.forEach(function (it) {
+    var cb = it.querySelector('.cb');
+    if (saved[it.dataset.id]) {
+      cb.checked = true;
+      it.classList.add('is-done');
+    }
+    cb.addEventListener('change', function () {
+      it.classList.toggle('is-done', cb.checked);
+      writeState();
+      update();
+      applyFilter();
+    });
+  });
+
+  function update() {
+    var done = 0;
+    items.forEach(function (it) {
+      if (it.querySelector('.cb').checked) done++;
+    });
+    var pct = total ? Math.round((done / total) * 100) : 0;
+
+    topCount.textContent = done + '/' + total;
+    topBar.style.width = pct + '%';
+    progressCount.textContent = done + ' / ' + total;
+    progressPct.textContent = pct + '%';
+    progressBar.style.width = pct + '%';
+    progressTrack.setAttribute('aria-valuenow', String(done));
+    progressTrack.setAttribute('aria-valuetext', '已掌握 ' + done + ' / ' + total);
+
+    tiers.forEach(function (tier) {
+      var its = Array.prototype.slice.call(tier.querySelectorAll('.item'));
+      var d = its.filter(function (it) {
+        return it.querySelector('.cb').checked;
+      }).length;
+      var countEl = tier.querySelector('.tier-count');
+      countEl.textContent = d + '/' + its.length + (d === its.length ? ' ✓' : '');
+      tier.classList.toggle('is-complete', d === its.length);
+    });
+
+    var next = null;
+    for (var i = 0; i < items.length; i++) {
+      if (!items[i].querySelector('.cb').checked) { next = items[i]; break; }
+    }
+    if (next) {
+      nextBtn.disabled = false;
+      nextBtn.textContent = '下一项 · ' + next.querySelector('.title').textContent;
+    } else {
+      nextBtn.disabled = true;
+      nextBtn.textContent = '全部完成，去刷真题';
+    }
+
+    finish.hidden = done !== total;
+    live.textContent = '已掌握 ' + done + ' / ' + total;
+  }
+
+  function applyFilter() {
+    tiers.forEach(function (tier) {
+      var visible = 0;
+      Array.prototype.forEach.call(tier.querySelectorAll('.item'), function (it) {
+        var show = filter === 'all' || !it.classList.contains('is-done');
+        it.hidden = !show;
+        if (show) visible++;
+      });
+      tier.hidden = visible === 0;
+    });
+  }
+
+  segBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      filter = btn.dataset.filter;
+      segBtns.forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b === btn));
+      });
+      applyFilter();
+    });
+  });
+
+  nextBtn.addEventListener('click', function () {
+    for (var i = 0; i < items.length; i++) {
+      if (!items[i].querySelector('.cb').checked) {
+        var target = items[i];
+        var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+        setTimeout(function () {
+          target.querySelector('.cb').focus({ preventScroll: true });
+        }, reduced ? 0 : 350);
+        return;
+      }
+    }
+  });
+
+  var resetTimer = null;
+  resetBtn.addEventListener('click', function () {
+    var any = items.some(function (it) {
+      return it.querySelector('.cb').checked;
+    });
+    if (!any) {
+      resetBtn.textContent = '还没有勾选';
+      setTimeout(function () { resetBtn.textContent = '清空勾选'; }, 1200);
+      return;
+    }
+    if (!resetBtn.classList.contains('is-armed')) {
+      resetBtn.classList.add('is-armed');
+      resetBtn.textContent = '再按一次清空';
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(function () {
+        resetBtn.classList.remove('is-armed');
+        resetBtn.textContent = '清空勾选';
+      }, 3000);
+      return;
+    }
+    clearTimeout(resetTimer);
+    resetBtn.classList.remove('is-armed');
+    items.forEach(function (it) {
+      it.querySelector('.cb').checked = false;
+      it.classList.remove('is-done');
+    });
+    writeState();
+    update();
+    applyFilter();
+    resetBtn.textContent = '已清空';
+    setTimeout(function () { resetBtn.textContent = '清空勾选'; }, 1200);
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('.tier-head'), function (btn) {
+    btn.addEventListener('click', function () {
+      var tier = btn.closest('.tier');
+      var body = tier.querySelector('.tier-items');
+      var open = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', String(!open));
+      body.hidden = open;
+    });
+  });
+
+  update();
+  applyFilter();
+})();
+</script>

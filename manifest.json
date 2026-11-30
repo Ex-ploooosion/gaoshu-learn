@@ -1,0 +1,20 @@
+{
+  "name": "高数图文课",
+  "short_name": "高数图文课",
+  "description": "28 节高数（上）图文速学：公式、图、例题和自测",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5efe3",
+  "theme_color": "#f5efe3",
+  "icons": [
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

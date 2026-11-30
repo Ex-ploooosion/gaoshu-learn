@@ -1,0 +1,434 @@
+/* 高数图文速学 · 前端逻辑 */
+(function () {
+  'use strict';
+
+  var KEY = 'gaoshu-learn-v1';
+  var OLD_KEY = 'gaoshu-up-checklist-v1';
+  var THEME_KEY = 'gaoshu-theme';
+  var app = document.getElementById('app');
+  var lessons = (window.LESSONS || []).slice().sort(function (a, b) { return a.id - b.id; });
+  var byId = new Map();
+  lessons.forEach(function (l) { byId.set(l.id, l); });
+
+  var TIERS = {
+    1: { name: '第一梯队', stars: '★★★★★', sub: '必考核心', note: '先把这 8 块拿下', css: '--t1' },
+    2: { name: '第二梯队', stars: '★★★★', sub: '高频重点', note: '通常一道大题或 2–3 道小题', css: '--t2' },
+    3: { name: '第三梯队', stars: '★★★', sub: '常考基础', note: '选择/填空为主，别丢分', css: '--t3' },
+    4: { name: '第四梯队', stars: '★★', sub: '低频选学', note: '时间不够最后看', css: '--t4' }
+  };
+  var TIER_ORDER = [1, 2, 3, 4];
+
+  var state = loadState();
+  var homeFilter = 'all';
+  var homeScroll = 0;
+  var lastView = null;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function loadState() {
+    var out = { done: {}, last: null };
+    var migrated = false;
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var p = JSON.parse(raw);
+        if (p && typeof p === 'object') {
+          if (p.done && typeof p.done === 'object') out.done = p.done;
+          if (p.last != null) out.last = Number(p.last) || null;
+        }
+      } else {
+        var oldRaw = localStorage.getItem(OLD_KEY);
+        if (oldRaw) {
+          var old = JSON.parse(oldRaw);
+          if (old && typeof old === 'object') {
+            Object.keys(old).forEach(function (k) {
+              if (old[k]) out.done[k] = 1;
+            });
+            migrated = true;
+          }
+        }
+      }
+    } catch (e) {}
+    var clean = {};
+    Object.keys(out.done).forEach(function (k) {
+      if (byId.has(Number(k))) clean[k] = 1;
+    });
+    out.done = clean;
+    if (out.last != null && !byId.has(out.last)) out.last = null;
+    if (migrated) saveState(out);
+    return out;
+  }
+
+  function saveState(s) {
+    try { localStorage.setItem(KEY, JSON.stringify(s || state)); } catch (e) {}
+  }
+
+  function doneCount() {
+    return lessons.reduce(function (n, l) { return n + (state.done[l.id] ? 1 : 0); }, 0);
+  }
+
+  function continueLesson() {
+    if (state.last != null && !state.done[state.last]) return byId.get(state.last) || null;
+    var idx = state.last != null ? lessons.findIndex(function (l) { return l.id === state.last; }) : -1;
+    var i;
+    for (i = idx + 1; i < lessons.length; i++) if (!state.done[lessons[i].id]) return lessons[i];
+    for (i = 0; i < lessons.length; i++) if (!state.done[lessons[i].id]) return lessons[i];
+    return null;
+  }
+
+  function randomLesson() {
+    var pool = lessons.filter(function (l) { return !state.done[l.id]; });
+    if (!pool.length) pool = lessons;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  function tierOf(l) { return TIERS[l.tier] || TIERS[3]; }
+
+  /* ------------------------------ 首页 ------------------------------ */
+  function renderHome() {
+    document.title = '高数 · 图文速学';
+    var total = lessons.length;
+    var done = doneCount();
+    var pct = total ? Math.round((done / total) * 100) : 0;
+    var C = 270.2;
+    var offset = C * (1 - pct / 100);
+    var next = continueLesson();
+    var allDone = done === total;
+    var lastL = state.last != null ? byId.get(state.last) : null;
+
+    var tiersHtml = TIER_ORDER.map(function (t) {
+      var meta = TIERS[t];
+      var items = lessons.filter(function (l) { return l.tier === t; });
+      if (!items.length) return '';
+      var d = items.filter(function (l) { return state.done[l.id]; }).length;
+      var cards = items.map(function (l) {
+        var isDone = !!state.done[l.id];
+        return '' +
+          '<button class="card' + (isDone ? ' is-done' : '') + '" data-id="' + l.id + '" style="--tc: var(' + meta.css + ')" type="button">' +
+            '<span class="card-num">' + String(l.id).padStart(2, '0') + '</span>' +
+            '<span class="card-body">' +
+              '<span class="card-title">' + esc(l.title) + '</span>' +
+              '<span class="card-hook">' + esc(l.hook) + '</span>' +
+            '</span>' +
+            '<span class="card-side">' +
+              '<span class="card-time">' + l.minutes + ' 分钟</span>' +
+              '<span class="card-check" aria-hidden="true">✓</span>' +
+            '</span>' +
+          '</button>';
+      }).join('');
+
+      return '' +
+        '<section class="tier-block" data-tier="' + t + '" style="--tc: var(' + meta.css + ')">' +
+          '<div class="tier-head">' +
+            '<span class="tier-dot" aria-hidden="true"></span>' +
+            '<span class="tier-name">' + meta.name + '</span>' +
+            '<span class="tier-sub">' + meta.sub + ' · ' + items.length + ' 块</span>' +
+            '<span class="tier-count">' + d + '/' + items.length + (d === items.length && items.length ? ' ✓' : '') + '</span>' +
+          '</div>' +
+          '<div class="cards">' + cards + '</div>' +
+        '</section>';
+    }).join('');
+
+    var contLabel = next ? ('继续 · ' + next.title) : '全部学完 · 随机复习';
+    var note = lastL ? ('上次看到 <b>第 ' + lastL.id + ' 课 · ' + esc(lastL.title) + '</b>') : '从第一梯队开始，先拿稳必考分';
+
+    app.innerHTML = '' +
+      '<div class="home wrap view-enter">' +
+        '<section class="hero">' +
+          '<p class="eyebrow">高等数学（上）· 图文速学</p>' +
+          '<h1>一天一课，<br>把期末考点<em>过一遍</em>。</h1>' +
+          '<p class="hero-sub">28 张图文卡片 · 每张 3–6 分钟 · 看图、记公式、做一个例题，不用追 100 小时长视频。</p>' +
+          '<div class="hero-row">' +
+            '<div class="ring" role="img" aria-label="已学 ' + done + ' / ' + total + '">' +
+              '<svg viewBox="0 0 100 100">' +
+                '<circle class="ring-track" cx="50" cy="50" r="43"></circle>' +
+                '<circle class="ring-fg" cx="50" cy="50" r="43" stroke-dasharray="' + C + '" stroke-dashoffset="' + offset + '"></circle>' +
+              '</svg>' +
+              '<div class="ring-num">' + done + '<span>已学 / ' + total + '</span></div>' +
+            '</div>' +
+            '<div class="hero-actions">' +
+              '<button class="btn primary wide" id="continueBtn" type="button">' + esc(contLabel) + '</button>' +
+              '<button class="btn ghost wide" id="randomBtn" type="button">随手学一个</button>' +
+            '</div>' +
+          '</div>' +
+          '<p class="quick-note">' + note + '</p>' +
+        '</section>' +
+
+        (allDone ? '<div class="finish-banner"><span>✓</span><span>28 课都过完了。接下来：刷近三年真题，错题回到对应卡片重看。</span></div>' : '') +
+
+        '<div class="section-head">' +
+          '<h2>课程地图</h2>' +
+          '<div class="filters" role="group" aria-label="筛选课程">' +
+            '<button class="chip' + (homeFilter === 'all' ? ' is-on' : '') + '" data-filter="all" type="button">全部</button>' +
+            '<button class="chip' + (homeFilter === 'undone' ? ' is-on' : '') + '" data-filter="undone" type="button">未学</button>' +
+            '<button class="chip' + (homeFilter === 'done' ? ' is-on' : '') + '" data-filter="done" type="button">已学</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="tiers">' + tiersHtml + '</div>' +
+
+        '<div class="home-foot">' +
+          '<p>按人民邮电出版社《高等数学（上册）》章节组织；未确认版次，知识点通用。排序按期末考频，各校略有差异，<strong>以老师划的重点为准</strong>。</p>' +
+          '<p>进度存在本机浏览器里。换浏览器或清了数据会重新开始；<a href="gaoshu-checklist.html">原清单</a>还在，可对照使用。</p>' +
+        '</div>' +
+      '</div>';
+
+    applyFilter();
+    renderMath(app);
+  }
+
+  function applyFilter() {
+    var blocks = app.querySelectorAll('.tier-block');
+    Array.prototype.forEach.call(blocks, function (block) {
+      var visible = 0;
+      var cards = block.querySelectorAll('.card');
+      Array.prototype.forEach.call(cards, function (card) {
+        var isDone = card.classList.contains('is-done');
+        var show = homeFilter === 'all' ||
+          (homeFilter === 'undone' && !isDone) ||
+          (homeFilter === 'done' && isDone);
+        card.hidden = !show;
+        if (show) visible++;
+      });
+      block.hidden = visible === 0;
+    });
+    Array.prototype.forEach.call(app.querySelectorAll('.chip'), function (chip) {
+      chip.classList.toggle('is-on', chip.getAttribute('data-filter') === homeFilter);
+    });
+  }
+
+  /* ------------------------------ 课程页 ------------------------------ */
+  function renderLesson(id) {
+    var l = byId.get(Number(id));
+    if (!l) { location.hash = '#/'; return; }
+    if (state.last !== l.id) {
+      state.last = l.id;
+      saveState();
+    }
+    document.title = l.title + ' · 高数图文课';
+    var meta = tierOf(l);
+    var idx = lessons.findIndex(function (x) { return x.id === l.id; });
+    var prev = lessons[idx - 1] || null;
+    var next = lessons[idx + 1] || null;
+    var isDone = !!state.done[l.id];
+
+    var doneLabel;
+    if (!isDone && next) doneLabel = '学会了 · 下一课 →';
+    else if (!isDone && !next) doneLabel = '学会了 · 回目录';
+    else if (isDone && next) doneLabel = '下一课 →';
+    else doneLabel = '回目录';
+
+    var tags = (l.tags || []).map(function (t) {
+      return '<span class="meta-pill">' + esc(t) + '</span>';
+    }).join('');
+
+    app.innerHTML = '' +
+      '<div class="lesson wrap view-enter" style="--tc: var(' + meta.css + ')">' +
+        '<div class="lesson-head">' +
+          '<div class="kicker">' + meta.name + ' · ' + meta.sub + '</div>' +
+          '<h1 class="lesson-title">' + esc(l.title) + '</h1>' +
+          '<p class="lesson-hook">' + esc(l.hook) + '</p>' +
+          '<div class="lesson-meta">' +
+            '<span class="meta-pill">约 ' + l.minutes + ' 分钟</span>' +
+            '<span class="meta-pill">' + esc(l.chapter) + '</span>' +
+            tags +
+          '</div>' +
+          '<div class="lesson-rule"></div>' +
+        '</div>' +
+        '<article class="lesson-body" id="lessonBody">' + l.body + '</article>' +
+        '<div class="lesson-end">' +
+          '<p class="end-note">看完不等于会做。先合上这一页，在草稿纸上默写一遍核心公式，再点下面的「学会了」。</p>' +
+          '<div class="pager">' +
+            '<button class="btn ghost" data-go="prev"' + (prev ? '' : ' disabled') + ' type="button">' + (prev ? '← ' + esc(prev.title) : '← 已是第一课') + '</button>' +
+            '<button class="btn ghost" data-go="next"' + (next ? '' : ' disabled') + ' type="button">' + (next ? esc(next.title) + ' →' : '已是最后一课 →') + '</button>' +
+          '</div>' +
+          (isDone ? '<button class="undo-link" data-undo type="button">取消「已学会」标记</button>' : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="bottom-bar"><div class="bb-inner">' +
+        '<button class="btn ghost bb-back" data-home type="button" aria-label="返回目录">‹</button>' +
+        '<span class="bb-progress">' + (idx + 1) + ' / ' + lessons.length + '</span>' +
+        '<button class="btn primary" data-done type="button">' + doneLabel + '</button>' +
+      '</div></div>';
+
+    renderMath(document.querySelector('.lesson'));
+
+    var body = document.getElementById('lessonBody');
+    if (body) body.setAttribute('data-lesson-id', String(l.id));
+  }
+
+  function renderMath(root) {
+    var el = root || document.getElementById('lessonBody');
+    if (!el || typeof window.renderMathInElement !== 'function') return;
+    try {
+      window.renderMathInElement(el, {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '$', right: '$', display: false }
+        ],
+        throwOnError: false,
+        ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      });
+    } catch (e) {
+      if (window.console) console.warn('公式渲染失败', e);
+    }
+    gluePunct(el);
+  }
+
+  // 让紧跟行内公式的中文标点不和公式分家，避免标点跑到行首
+  function gluePunct(root) {
+    if (!root || !window.document.createTreeWalker) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function (node) {
+      var p = node.parentElement;
+      if (!p || p.closest('.katex')) return;
+      if (!/^[  ]*[。，、；：）】》]/.test(node.nodeValue)) return;
+      var prev = node.previousSibling;
+      while (prev && prev.nodeType === 3 && !prev.nodeValue.trim()) prev = prev.previousSibling;
+      if (prev && prev.nodeType === 1 && (prev.classList.contains('katex') || prev.querySelector('.katex'))) {
+        node.nodeValue = '⁠' + node.nodeValue;
+      }
+    });
+  }
+
+  /* ------------------------------ 路由 ------------------------------ */
+  function route() {
+    var m = location.hash.match(/^#\/lesson\/(\d+)$/);
+    if (m) {
+      if (lastView === 'home') homeScroll = window.scrollY;
+      renderLesson(Number(m[1]));
+      window.scrollTo(0, 0);
+      lastView = 'lesson';
+      return;
+    }
+    renderHome();
+    if (lastView === 'lesson') {
+      var y = homeScroll;
+      requestAnimationFrame(function () { window.scrollTo(0, y || 0); });
+    } else {
+      window.scrollTo(0, 0);
+    }
+    lastView = 'home';
+  }
+
+  function go(id) { location.hash = '#/lesson/' + id; }
+
+  function markDoneAndNext(id) {
+    var l = byId.get(Number(id));
+    if (!l) return;
+    if (!state.done[l.id]) {
+      state.done[l.id] = 1;
+      saveState();
+    }
+    var idx = lessons.findIndex(function (x) { return x.id === l.id; });
+    var next = lessons[idx + 1];
+    if (next) go(next.id);
+    else location.hash = '#/';
+  }
+
+  /* ------------------------------ 事件 ------------------------------ */
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+
+    var card = t.closest('.card[data-id]');
+    if (card) { go(card.getAttribute('data-id')); return; }
+
+    if (t.closest('#continueBtn')) {
+      var next = continueLesson();
+      if (next) go(next.id);
+      else { var r = randomLesson(); if (r) go(r.id); }
+      return;
+    }
+    if (t.closest('#randomBtn')) {
+      var r2 = randomLesson();
+      if (r2) go(r2.id);
+      return;
+    }
+    if (t.closest('#themeBtn')) {
+      toggleTheme();
+      return;
+    }
+
+    var chip = t.closest('.chip[data-filter]');
+    if (chip) {
+      homeFilter = chip.getAttribute('data-filter');
+      applyFilter();
+      return;
+    }
+
+    if (t.closest('[data-home]')) { location.hash = '#/'; return; }
+
+    if (t.closest('[data-done]')) {
+      var bodyEl = document.getElementById('lessonBody');
+      var lid = bodyEl ? Number(bodyEl.getAttribute('data-lesson-id')) : null;
+      if (lid != null) markDoneAndNext(lid);
+      return;
+    }
+
+    if (t.closest('[data-undo]')) {
+      var b = document.getElementById('lessonBody');
+      var uid = b ? Number(b.getAttribute('data-lesson-id')) : null;
+      if (uid != null) {
+        delete state.done[uid];
+        saveState();
+        renderLesson(uid);
+      }
+      return;
+    }
+
+    var goBtn = t.closest('[data-go]');
+    if (goBtn && !goBtn.disabled) {
+      var bb = document.getElementById('lessonBody');
+      var cid = bb ? Number(bb.getAttribute('data-lesson-id')) : null;
+      if (cid == null) return;
+      var i = lessons.findIndex(function (x) { return x.id === cid; });
+      var target = goBtn.getAttribute('data-go') === 'prev' ? lessons[i - 1] : lessons[i + 1];
+      if (target) go(target.id);
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (lastView !== 'lesson') return;
+    if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    var bodyEl = document.getElementById('lessonBody');
+    if (!bodyEl) return;
+    var id = Number(bodyEl.getAttribute('data-lesson-id'));
+    var i = lessons.findIndex(function (x) { return x.id === id; });
+    if (e.key === 'ArrowRight' && lessons[i + 1]) { go(lessons[i + 1].id); }
+    if (e.key === 'ArrowLeft' && lessons[i - 1]) { go(lessons[i - 1].id); }
+  });
+
+  /* ------------------------------ 主题 ------------------------------ */
+  function resolvedDark() {
+    var t = document.documentElement.getAttribute('data-theme');
+    if (t === 'dark') return true;
+    if (t === 'light') return false;
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+  function updateThemeBtn() {
+    var btn = document.getElementById('themeBtn');
+    if (!btn) return;
+    btn.textContent = resolvedDark() ? '☀' : '◐';
+    btn.title = resolvedDark() ? '切换到浅色' : '切换到深色';
+  }
+  function toggleTheme() {
+    var next = resolvedDark() ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+    updateThemeBtn();
+  }
+
+  /* ------------------------------ 启动 ------------------------------ */
+  if (!lessons.length) {
+    app.innerHTML = '<div class="wrap" style="padding:40px 0"><p>课程数据没有加载出来。请确认 lessons-t1.js ~ lessons-t4.js 和本页在同一目录，并通过本地服务打开。</p></div>';
+    return;
+  }
+  updateThemeBtn();
+  window.addEventListener('hashchange', route);
+  route();
+})();
