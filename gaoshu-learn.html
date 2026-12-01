@@ -718,11 +718,32 @@ main { display: block; }
 .qopt.is-right { border-color: color-mix(in srgb, var(--teal) 65%, var(--line)); background: color-mix(in srgb, var(--teal) 9%, var(--card)); }
 .qopt.is-right .qkey { background: var(--teal); color: #fff; }
 .qstep[hidden], .qfinish[hidden] { display: none; }
-.qfinish { position: relative; padding: 24px 10px 18px; text-align: center; }
+.qfinish { position: relative; padding: 24px 10px 18px; text-align: center; scroll-margin-top: 78px; }
 .qfinish-emoji { margin: 0; font-size: 40px; line-height: 1; animation: qpop .55s cubic-bezier(.2, 1.5, .4, 1) both; }
 .qfinish-title { margin: 10px 0 0; font-family: var(--serif); font-size: 19px; font-weight: 700; }
 .qfinish-text { margin: 5px 0 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
 .qfinish .qnext { margin-top: 15px; min-height: 40px; padding: 8px 18px; font-size: 13.5px; }
+.qrecap { margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--line); text-align: left; }
+.qrecap summary {
+  list-style: none; cursor: pointer; position: relative;
+  padding: 2px 26px 2px 0;
+  font-size: 12px; font-weight: 600; letter-spacing: .04em; color: var(--muted);
+}
+.qrecap summary::-webkit-details-marker { display: none; }
+.qrecap summary::after {
+  content: "－";
+  position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+  width: 20px; height: 20px; display: grid; place-items: center;
+  border-radius: 999px; background: var(--line-2); color: var(--muted); font-size: 12px;
+}
+.qrecap:not([open]) summary::after { content: "＋"; }
+.qr-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.qr-item { margin: 10px 0; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: 11px; background: var(--card); }
+.qr-item:last-child { margin-bottom: 0; }
+.qr-q { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: 13.5px; font-weight: 600; line-height: 1.6; }
+.qr-num { flex: 0 0 auto; width: 19px; height: 19px; margin-top: 1px; display: grid; place-items: center; border-radius: 50%; background: var(--line-2); color: var(--ink-2); font-size: 11px; font-weight: 700; }
+.qr-a { margin: 7px 0 0; font-size: 13px; line-height: 1.65; color: var(--teal); }
+.qr-why { margin: 4px 0 0; font-size: 12.5px; line-height: 1.65; color: var(--muted); }
 .qconfetti { position: absolute; left: 50%; top: 42px; width: 0; height: 0; pointer-events: none; }
 .qconfetti i {
   position: absolute; left: 0; top: 0;

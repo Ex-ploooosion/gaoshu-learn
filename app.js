@@ -292,27 +292,52 @@
     var cards = ladders.map(function (lad, qi) {
       var key = l.id + '-' + qi;
       var passed = !!state.quiz[key];
-      var stepsHtml = lad.steps.map(function (st, si) {
+      var rendered = lad.steps.map(function (st, si) {
         var opts = shuffle(st.options.slice()).map(function (o, oi) {
           var letter = 'ABC'.charAt(oi);
           var why = o.why ? '<span class="qopt-why" hidden>' + o.why + '</span>' : '';
           var tip = o.tip ? '<span class="qopt-tip" hidden>' + o.tip + '</span>' : '';
-          return '' +
-            '<button class="qopt" type="button" data-ok="' + (o.ok ? '1' : '0') + '">' +
-              '<span class="qkey" aria-hidden="true">' + letter + '</span>' +
-              '<span class="qopt-body">' +
-                '<span class="qopt-text">' + o.t + '</span>' +
-                why + tip +
-              '</span>' +
-            '</button>';
-        }).join('');
+          return {
+            html: '' +
+              '<button class="qopt" type="button" data-ok="' + (o.ok ? '1' : '0') + '">' +
+                '<span class="qkey" aria-hidden="true">' + letter + '</span>' +
+                '<span class="qopt-body">' +
+                  '<span class="qopt-text">' + o.t + '</span>' +
+                  why + tip +
+                '</span>' +
+              '</button>',
+            ok: !!o.ok,
+            letter: letter,
+            t: o.t,
+            tip: o.tip || ''
+          };
+        });
+        return { st: st, si: si, opts: opts, correct: opts.filter(function (o) { return o.ok; })[0] };
+      });
+
+      var stepsHtml = rendered.map(function (r) {
         return '' +
-          '<div class="qstep" data-step="' + si + '"' + (si ? ' hidden' : '') + '>' +
-            '<p class="qstep-label">第 ' + (si + 1) + ' 步 · 共 ' + lad.steps.length + ' 步</p>' +
-            '<p class="qtext">' + st.q + '</p>' +
-            '<div class="qopts">' + opts + '</div>' +
+          '<div class="qstep" data-step="' + r.si + '"' + (r.si ? ' hidden' : '') + '>' +
+            '<p class="qstep-label">第 ' + (r.si + 1) + ' 步 · 共 ' + lad.steps.length + ' 步</p>' +
+            '<p class="qtext">' + r.st.q + '</p>' +
+            '<div class="qopts">' + r.opts.map(function (o) { return o.html; }).join('') + '</div>' +
           '</div>';
       }).join('');
+
+      var recapHtml = '' +
+        '<details class="qrecap" open>' +
+          '<summary>本关解析 · ' + lad.steps.length + ' 题</summary>' +
+          '<ol class="qr-list">' +
+            rendered.map(function (r) {
+              return '' +
+                '<li class="qr-item">' +
+                  '<p class="qr-q"><span class="qr-num" aria-hidden="true">' + (r.si + 1) + '</span><span>' + r.st.q + '</span></p>' +
+                  '<p class="qr-a">✓ 正确答案 ' + r.correct.letter + '：' + r.correct.t + '</p>' +
+                  (r.correct.tip ? '<p class="qr-why">' + r.correct.tip + '</p>' : '') +
+                '</li>';
+            }).join('') +
+          '</ol>' +
+        '</details>';
 
       var nextBtn = qi + 1 < ladders.length
         ? '<button class="btn ghost qnext" type="button" data-next-ladder="' + (qi + 1) + '">下一关 →</button>'
@@ -333,6 +358,7 @@
               '<p class="qfinish-emoji" aria-hidden="true">🎉</p>' +
               '<p class="qfinish-title">' + (qi + 1 < ladders.length ? '第 ' + (qi + 1) + ' 关，通过！' : '全部通关！') + '</p>' +
               '<p class="qfinish-text">' + (lad.done || '') + '</p>' +
+              recapHtml +
               nextBtn +
             '</div>' +
           '</div>' +
@@ -412,7 +438,7 @@
     var fin = card.querySelector('.qfinish');
     fin.hidden = false;
     quizBurst(card.querySelector('.qconfetti'));
-    fin.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    fin.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   function quizBurst(host) {
