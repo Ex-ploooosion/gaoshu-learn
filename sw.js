@@ -1,5 +1,5 @@
 /* 由 pwa/build.js 生成；改源站后重新运行 */
-const CACHE = 'gaoshu-pwa-cece5909ddbf';
+const CACHE = 'gaoshu-pwa-87189b5a554e';
 const ASSETS = [
   "./",
   "./app.js",
@@ -91,7 +91,8 @@ const ASSETS = [
   "./lessons-t1.js",
   "./lessons-t2.js",
   "./lessons-t3.js",
-  "./lessons-t4.js"
+  "./lessons-t4.js",
+  "./quizzes.js"
 ];
 const OFFLINE = new URL('index.html', self.location.href).href;
 

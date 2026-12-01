@@ -7,6 +7,7 @@
   var THEME_KEY = 'gaoshu-theme';
   var app = document.getElementById('app');
   var lessons = (window.LESSONS || []).slice().sort(function (a, b) { return a.id - b.id; });
+  var QUIZZES = window.QUIZZES || {};
   var byId = new Map();
   lessons.forEach(function (l) { byId.set(l.id, l); });
 
@@ -30,7 +31,7 @@
   }
 
   function loadState() {
-    var out = { done: {}, last: null };
+    var out = { done: {}, last: null, quiz: {} };
     var migrated = false;
     try {
       var raw = localStorage.getItem(KEY);
@@ -39,6 +40,7 @@
         if (p && typeof p === 'object') {
           if (p.done && typeof p.done === 'object') out.done = p.done;
           if (p.last != null) out.last = Number(p.last) || null;
+          if (p.quiz && typeof p.quiz === 'object') out.quiz = p.quiz;
         }
       } else {
         var oldRaw = localStorage.getItem(OLD_KEY);
@@ -58,6 +60,11 @@
       if (byId.has(Number(k))) clean[k] = 1;
     });
     out.done = clean;
+    var qclean = {};
+    Object.keys(out.quiz).forEach(function (k) {
+      if (/^\d+-\d+$/.test(k)) qclean[k] = 1;
+    });
+    out.quiz = qclean;
     if (out.last != null && !byId.has(out.last)) out.last = null;
     if (migrated) saveState(out);
     return out;
@@ -239,6 +246,7 @@
           '<div class="lesson-rule"></div>' +
         '</div>' +
         '<article class="lesson-body" id="lessonBody">' + l.body + '</article>' +
+        quizSection(l) +
         '<div class="lesson-end">' +
           '<p class="end-note">看完不等于会做。先合上这一页，在草稿纸上默写一遍核心公式，再点下面的「学会了」。</p>' +
           '<div class="pager">' +
@@ -258,6 +266,170 @@
 
     var body = document.getElementById('lessonBody');
     if (body) body.setAttribute('data-lesson-id', String(l.id));
+  }
+
+  /* ------------------------------ 随堂闯关 ------------------------------ */
+  function shuffle(arr) {
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+
+  function quizDots(doneCount, total) {
+    var out = '';
+    for (var i = 0; i < total; i++) {
+      out += '<i' + (i < doneCount ? ' class="is-done"' : '') + '></i>';
+    }
+    return out;
+  }
+
+  function quizSection(l) {
+    var ladders = QUIZZES[l.id];
+    if (!ladders || !ladders.length) return '';
+
+    var cards = ladders.map(function (lad, qi) {
+      var key = l.id + '-' + qi;
+      var passed = !!state.quiz[key];
+      var stepsHtml = lad.steps.map(function (st, si) {
+        var opts = shuffle(st.options.slice()).map(function (o, oi) {
+          var letter = 'ABC'.charAt(oi);
+          var why = o.why ? '<span class="qopt-why" hidden>' + o.why + '</span>' : '';
+          var tip = o.tip ? '<span class="qopt-tip" hidden>' + o.tip + '</span>' : '';
+          return '' +
+            '<button class="qopt" type="button" data-ok="' + (o.ok ? '1' : '0') + '">' +
+              '<span class="qkey" aria-hidden="true">' + letter + '</span>' +
+              '<span class="qopt-body">' +
+                '<span class="qopt-text">' + o.t + '</span>' +
+                why + tip +
+              '</span>' +
+            '</button>';
+        }).join('');
+        return '' +
+          '<div class="qstep" data-step="' + si + '"' + (si ? ' hidden' : '') + '>' +
+            '<p class="qstep-label">第 ' + (si + 1) + ' 步 · 共 ' + lad.steps.length + ' 步</p>' +
+            '<p class="qtext">' + st.q + '</p>' +
+            '<div class="qopts">' + opts + '</div>' +
+          '</div>';
+      }).join('');
+
+      var nextBtn = qi + 1 < ladders.length
+        ? '<button class="btn ghost qnext" type="button" data-next-ladder="' + (qi + 1) + '">下一关 →</button>'
+        : '<button class="btn ghost qnext" type="button" data-quiz-end>回到页尾</button>';
+
+      return '' +
+        '<div class="quiz-card" data-ladder="' + key + '">' +
+          '<div class="qc-head">' +
+            '<span class="qc-num">' + (qi + 1 < 10 ? '0' + (qi + 1) : (qi + 1)) + '</span>' +
+            '<span class="qc-name">' + lad.name + '</span>' +
+            (passed ? '<span class="qc-badge">✓ 已通关</span>' : '') +
+            '<span class="qc-dots" aria-hidden="true">' + quizDots(0, lad.steps.length) + '</span>' +
+          '</div>' +
+          '<div class="qc-body">' +
+            stepsHtml +
+            '<div class="qfinish" hidden>' +
+              '<span class="qconfetti" aria-hidden="true"></span>' +
+              '<p class="qfinish-emoji" aria-hidden="true">🎉</p>' +
+              '<p class="qfinish-title">' + (qi + 1 < ladders.length ? '第 ' + (qi + 1) + ' 关，通过！' : '全部通关！') + '</p>' +
+              '<p class="qfinish-text">' + (lad.done || '') + '</p>' +
+              nextBtn +
+            '</div>' +
+          '</div>' +
+        '</div>';
+    }).join('');
+
+    return '' +
+      '<section class="quiz" aria-labelledby="quizHeading">' +
+        '<div class="quiz-intro">' +
+          '<p class="quiz-kicker">随堂闯关</p>' +
+          '<h2 id="quizHeading">别急着翻页，先过 ' + ladders.length + ' 关</h2>' +
+          '<p class="quiz-lead">每关 3 步，选错会告诉你错在哪；全部选对才算过。</p>' +
+        '</div>' +
+        cards +
+      '</section>';
+  }
+
+  function pickQuizOption(btn) {
+    var step = btn.closest('.qstep');
+    if (!step || step.hasAttribute('data-solved')) return;
+    var card = btn.closest('.quiz-card');
+    if (!card) return;
+
+    if (btn.getAttribute('data-ok') === '1') {
+      step.setAttribute('data-solved', '1');
+      btn.classList.add('is-right');
+      Array.prototype.forEach.call(step.querySelectorAll('.qopt'), function (b) {
+        b.disabled = true;
+      });
+      var tip = btn.querySelector('.qopt-tip');
+      if (tip) tip.hidden = false;
+      var dots = card.querySelectorAll('.qc-dots i');
+      var si = Number(step.getAttribute('data-step'));
+      if (dots[si]) dots[si].classList.add('is-done');
+      setTimeout(function () { advanceQuizStep(step); }, tip ? 2200 : 850);
+    } else {
+      btn.disabled = true;
+      btn.classList.add('is-wrong');
+      var why = btn.querySelector('.qopt-why');
+      if (why) why.hidden = false;
+      btn.classList.remove('qshake');
+      void btn.offsetWidth;
+      btn.classList.add('qshake');
+    }
+  }
+
+  function advanceQuizStep(step) {
+    var card = step.closest('.quiz-card');
+    if (!card) return;
+    var steps = card.querySelectorAll('.qstep');
+    var si = Number(step.getAttribute('data-step'));
+    step.hidden = true;
+
+    if (si + 1 < steps.length) {
+      var nextStep = steps[si + 1];
+      nextStep.hidden = false;
+      var r = nextStep.getBoundingClientRect();
+      if (r.top < 60 || r.bottom > window.innerHeight - 80) {
+        nextStep.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      return;
+    }
+
+    var key = card.getAttribute('data-ladder');
+    if (key && !state.quiz[key]) {
+      state.quiz[key] = 1;
+      saveState();
+    }
+    if (!card.querySelector('.qc-badge')) {
+      var head = card.querySelector('.qc-head');
+      var badge = document.createElement('span');
+      badge.className = 'qc-badge';
+      badge.textContent = '✓ 已通关';
+      var dotsEl = head.querySelector('.qc-dots');
+      head.insertBefore(badge, dotsEl);
+    }
+    var fin = card.querySelector('.qfinish');
+    fin.hidden = false;
+    quizBurst(card.querySelector('.qconfetti'));
+    fin.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function quizBurst(host) {
+    if (!host) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    host.innerHTML = '';
+    var colors = ['var(--accent)', 'var(--gold)', 'var(--teal)', 'var(--slate)'];
+    for (var i = 0; i < 16; i++) {
+      var bit = document.createElement('i');
+      var ang = (Math.PI * 2 * i) / 16 + Math.random() * 0.35;
+      var dist = 42 + Math.random() * 58;
+      bit.style.setProperty('--dx', Math.round(Math.cos(ang) * dist) + 'px');
+      bit.style.setProperty('--dy', Math.round(Math.sin(ang) * dist - 26) + 'px');
+      bit.style.setProperty('--rot', Math.round(Math.random() * 520 - 260) + 'deg');
+      bit.style.setProperty('--c', colors[i % colors.length]);
+      host.appendChild(bit);
+    }
   }
 
   function renderMath(root) {
@@ -334,6 +506,24 @@
   /* ------------------------------ 事件 ------------------------------ */
   document.addEventListener('click', function (e) {
     var t = e.target;
+
+    var quizOpt = t.closest('.qopt');
+    if (quizOpt) {
+      if (!quizOpt.disabled) pickQuizOption(quizOpt);
+      return;
+    }
+    var nextLadder = t.closest('[data-next-ladder]');
+    if (nextLadder) {
+      var qcards = document.querySelectorAll('.quiz-card');
+      var qtarget = qcards[Number(nextLadder.getAttribute('data-next-ladder'))];
+      if (qtarget) qtarget.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    if (t.closest('[data-quiz-end]')) {
+      var endEl = document.querySelector('.lesson-end');
+      if (endEl) endEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
 
     var card = t.closest('.card[data-id]');
     if (card) { go(card.getAttribute('data-id')); return; }
