@@ -1,5 +1,5 @@
 /* 由 pwa/build.js 生成；改源站后重新运行 */
-const CACHE = 'gaoshu-pwa-0677f4af50a0';
+const CACHE = 'gaoshu-pwa-ae3aa0d7e303';
 const ASSETS = [
   "./",
   "./app.js",
